@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Lost & Found Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="logo" data-view="home" href="#">🔍 Smart<span>Lost&Found</span></a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" class="nav-link active" data-view="home">Home</a>
+        <a href="#" class="nav-link" data-view="browse">Browse Items</a>
+        <a href="#" class="nav-link" data-view="report">Report Item</a>
+        <a href="#" class="nav-link" data-view="dashboard">Dashboard</a>
+        <button class="icon-btn" id="themeBtn" title="Dark / Light mode">🌙</button>
+        <button class="btn btn-small btn-outline" id="adminBtn">🔐 Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ HOME ============ -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <h1>Lost something? <span class="grad">Found something?</span></h1>
+        <p>One place on campus to report lost items, post found items and connect with the owner. No more WhatsApp groups and running between departments!</p>
+        <div class="hero-buttons">
+          <button class="btn btn-lost" data-view="report" data-preset="lost">😟 I Lost Something</button>
+          <button class="btn btn-found" data-view="report" data-preset="found">😊 I Found Something</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><b id="hs-total">0</b><span>Total Reports</span></div>
+          <div class="stat"><b id="hs-active">0</b><span>Still Searching</span></div>
+          <div class="stat"><b id="hs-resolved">0</b><span>Returned to Owners</span></div>
+        </div>
+      </div>
+
+      <div class="container">
+        <h2 class="section-title">How it works</h2>
+        <div class="steps">
+          <div class="step"><div class="step-ic">📝</div><h3>1. Report</h3><p>Post the lost or found item with photo, place and date.</p></div>
+          <div class="step"><div class="step-ic">🤖</div><h3>2. Smart Match</h3><p>The system automatically suggests possible matches.</p></div>
+          <div class="step"><div class="step-ic">🔐</div><h3>3. Verify</h3><p>Owners answer a secret question to prove it's theirs.</p></div>
+          <div class="step"><div class="step-ic">🤝</div><h3>4. Reunite</h3><p>Contact details are shared and the item goes home.</p></div>
+        </div>
+
+        <h2 class="section-title">Latest reports</h2>
+        <div class="grid" id="homeLatest"></div>
+        <div class="center"><button class="btn btn-primary" data-view="browse">View all items →</button></div>
+      </div>
+    </section>
+
+    <!-- ============ BROWSE ============ -->
+    <section class="view" id="view-browse">
+      <div class="container">
+        <h2 class="section-title">Browse Lost & Found Items</h2>
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="🔎 Search by name, place, description..." />
+          <select id="fType">
+            <option value="all">All types</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+          </select>
+          <select id="fCategory"></select>
+          <select id="fStatus">
+            <option value="active">Still searching</option>
+            <option value="resolved">Returned / Resolved</option>
+            <option value="all">All status</option>
+          </select>
+          <select id="fSort">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+          </select>
+        </div>
+        <p class="result-count" id="resultCount"></p>
+        <div class="grid" id="browseGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ REPORT ============ -->
+    <section class="view" id="view-report">
+      <div class="container narrow">
+        <h2 class="section-title">Report an Item</h2>
+        <form id="reportForm" class="card form" novalidate>
+
+          <div class="type-toggle">
+            <input type="radio" name="type" id="typeLost" value="lost" checked />
+            <label for="typeLost" class="t-lost">😟 I Lost an item</label>
+            <input type="radio" name="type" id="typeFound" value="found" />
+            <label for="typeFound" class="t-found">😊 I Found an item</label>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Item name *</label>
+              <input type="text" id="title" placeholder="e.g. Black wallet, College ID card" maxlength="60" />
+            </div>
+            <div class="field">
+              <label>Category *</label>
+              <select id="category"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Description * <small>(colour, brand, marks, what's inside...)</small></label>
+            <textarea id="description" rows="3" placeholder="Describe the item in detail"></textarea>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Place *</label>
+              <input type="text" id="location" placeholder="e.g. Library, CSE Block, Canteen" />
+            </div>
+            <div class="field">
+              <label>Date *</label>
+              <input type="date" id="date" />
+            </div>
+          </div>
+<div class="field">
+  <label>Photo <small>(optional)</small></label>
+  <div class="photo-btns">
+    <button type="button" class="btn btn-primary btn-small" id="camBtn">📷 Take Photo</button>
+    <button type="button" class="btn btn-outline btn-small" id="galBtn">🖼 Choose from Gallery</button>
+    <button type="button" class="btn btn-danger btn-small" id="removePhoto" hidden>✕ Remove</button>
+  </div>
+  <input type="file" id="imageCamera" accept="image/*" capture="environment" hidden />
+  <input type="file" id="imageGallery" accept="image/*" hidden />
+  <img id="imgPreview" class="img-preview" alt="" hidden />
+</div>
+
+          <!-- Found-only fields -->
+          <div id="foundBox" class="box box-found" hidden>
+            <b>🔐 Verification (so only the real owner can claim)</b>
+            <div class="row">
+              <div class="field">
+                <label>Secret question *</label>
+                <input type="text" id="vQuestion" placeholder="e.g. What is the wallpaper on the phone?" />
+              </div>
+              <div class="field">
+                <label>Correct answer *</label>
+                <input type="text" id="vAnswer" placeholder="Only you will know this" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Lost-only fields -->
+          <div id="lostBox" class="box box-lost">
+            <div class="field">
+              <label>Reward <small>(optional)</small></label>
+              <input type="text" id="reward" placeholder="e.g. ₹200 or Treat at canteen" maxlength="40" />
+            </div>
+          </div>
+
+          <h3 class="sub">Your contact details</h3>
+          <div class="row">
+            <div class="field">
+              <label>Your name *</label>
+              <input type="text" id="cName" placeholder="Full name" />
+            </div>
+            <div class="field">
+              <label>Phone (10 digits) *</label>
+              <input type="tel" id="cPhone" placeholder="9876543210" maxlength="10" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Email <small>(optional)</small></label>
+              <input type="email" id="cEmail" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Set a 4-digit PIN * <small>(to mark resolved / delete later)</small></label>
+              <input type="password" id="pin" placeholder="••••" maxlength="4" inputmode="numeric" />
+            </div>
+          </div>
+
+          <p class="form-error" id="formError"></p>
+          <button type="submit" class="btn btn-primary btn-big">🚀 Submit Report</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view" id="view-dashboard">
+      <div class="container">
+        <h2 class="section-title">Dashboard & Insights</h2>
+        <div class="dash-cards" id="dashCards"></div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <h3>Items by category</h3>
+            <div id="catBars"></div>
+          </div>
+          <div class="card">
+            <h3>Hot-spot places 📍</h3>
+            <div id="placeBars"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <h3>Recent activity</h3>
+          <ul class="activity" id="activityList"></ul>
+        </div>
+
+        <div class="center" style="margin-top:20px">
+          <button class="btn btn-outline" id="exportBtn">⬇ Export all data (CSV)</button>
+          <button class="btn btn-outline" id="resetBtn" hidden>♻ Reset demo data (Admin)</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Smart Lost & Found Portal • Made for campus students 💙</p>
+  </footer>
+
+  <!-- ============ MODAL ============ -->
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
